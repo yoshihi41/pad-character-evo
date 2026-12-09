@@ -96,7 +96,7 @@ function importCharacters(event){const file=event.target.files?.[0];if(!file)ret
 loadLibrary();
 const $=id=>document.getElementById(id);
 const PADMDB_CATALOG_URL="data/padmdb/catalog.json";
-async async function loadPadmdbData(){
+async function loadPadmdbData(){
  const status=$("libraryStatus");
  if(status)status.textContent="PADMDBのモンスターデータを読み込んでいます...";
  try{
