@@ -18,9 +18,9 @@
 <header class="top"><div class="brand"><div class="brand-mark">✦</div><div><h1>PAD FUSION LAB</h1><small>MONSTER FUSION GENERATOR</small></div></div><div class="top-tag">FAN MADE PROJECT</div></header>
 <section class="hero"><div class="eyebrow">CREATE YOUR ORIGINAL MONSTER</div><h2>2体のモンスターを<br><span>超合成</span>させよう！</h2><p>好きなキャラクターを2体選択すると、<br>パズドラのゲーム環境を参考にした新モンスターを生成します。</p></section>
 <section class="fusion-stage">
-<div class="slot"><div class="slot-head"><span class="slot-label">BASE MONSTER</span><span class="slot-number">01</span></div><div class="orb fire" id="orb1">🔥</div><div class="slot-name" id="name1">キャラを選択</div><div class="slot-sub" id="sub1">ベースとなるモンスター</div><button class="select-btn" onclick="openPicker(1)">＋ キャラを選ぶ</button></div>
+<div class="slot"><div class="slot-head"><span class="slot-label">BASE MONSTER</span><span class="slot-number">01</span></div><div class="orb fire" id="orb1">🔥</div><div class="slot-name" id="name1">キャラを選択</div><div class="slot-sub" id="sub1">ベースとなるモンスター</div><button class="select-btn" onclick="openPicker(1)">＋ キャラを選ぶ</button><button class="sub-btn" style="margin-top:7px;padding:8px 12px;font-size:10px" onclick="chooseSlotImage(1)">画像を登録</button></div>
 <div class="merge-arrow"><div class="plus">＋</div><b>融合</b><span>FUSION</span></div>
-<div class="slot"><div class="slot-head"><span class="slot-label">MATERIAL MONSTER</span><span class="slot-number">02</span></div><div class="orb water" id="orb2">💧</div><div class="slot-name" id="name2">キャラを選択</div><div class="slot-sub" id="sub2">素材となるモンスター</div><button class="select-btn" onclick="openPicker(2)">＋ キャラを選ぶ</button></div>
+<div class="slot"><div class="slot-head"><span class="slot-label">MATERIAL MONSTER</span><span class="slot-number">02</span></div><div class="orb water" id="orb2">💧</div><div class="slot-name" id="name2">キャラを選択</div><div class="slot-sub" id="sub2">素材となるモンスター</div><button class="select-btn" onclick="openPicker(2)">＋ キャラを選ぶ</button><button class="sub-btn" style="margin-top:7px;padding:8px 12px;font-size:10px" onclick="chooseSlotImage(2)">画像を登録</button></div>
 </section>
 <div class="controls"><button class="main-btn" onclick="fuse()">✦ この2体を合成する！ ✦</button><button class="sub-btn" onclick="resetAll()">リセット</button></div><p class="hint">合成結果は毎回同じ組み合わせでも少し異なる個体が生成されます。</p>
 <section class="result" id="result">
@@ -167,6 +167,7 @@ function choose(name,known){
  selected[activeSlot-1]=c;renderSelectedSlot(activeSlot,c);
  closePicker();$("result").classList.remove("show");
 }
+function chooseSlotImage(n){activeSlot=n;if(!selected[n-1]){alert("先に"+n+"体目のキャラクターを選択してください。");return}$("sourceImageFile").click()}
 function uploadSourceImage(event){
  const file=event.target.files&&event.target.files[0];if(!file)return;
  if(!selected[activeSlot-1]){$("libraryStatus").textContent="先に画像を登録するキャラクターを選択してください。";event.target.value="";return}
