@@ -33,6 +33,24 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/tags.json" -o data/padmdb/tags.json
           curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/taggings.json" -o data/padmdb/taggings.json
           python -c "import json,pathlib; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('data/padmdb').glob('*.json')]; print('PADMDB JSON validation passed')"
+          python - <<'PY'
+          import json, pathlib
+          for path in sorted(pathlib.Path('data/padmdb').glob('*.json')):
+              data=json.loads(path.read_text(encoding='utf-8'))
+              print(f'PADMDB_SCHEMA {path.name}: root={type(data).__name__}')
+              if isinstance(data, dict):
+                  print('  root_keys:', list(data.keys())[:30])
+                  rows=next((v for v in data.values() if isinstance(v,list)), None)
+              elif isinstance(data, list):
+                  rows=data
+              else:
+                  rows=None
+              if rows is not None:
+                  print('  rows:', len(rows))
+                  if rows and isinstance(rows[0],dict):
+                      print('  first_row_keys:', list(rows[0].keys())[:60])
+                      print('  first_row_sample:', json.dumps(rows[0],ensure_ascii=False)[:900])
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
