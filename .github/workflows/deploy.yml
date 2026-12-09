@@ -23,6 +23,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download PADMDB JSON datasets
+        run: |
+          mkdir -p data/padmdb
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/monster_data.json" -o data/padmdb/monster_data.json
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/skill_list.json" -o data/padmdb/skill_list.json
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/leader_skill_list.json" -o data/padmdb/leader_skill_list.json
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/awaken.json" -o data/padmdb/awaken.json
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/tags.json" -o data/padmdb/tags.json
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/taggings.json" -o data/padmdb/taggings.json
+          python -c "import json,pathlib; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('data/padmdb').glob('*.json')]; print('PADMDB JSON validation passed')"
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
