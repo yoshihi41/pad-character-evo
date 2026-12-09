@@ -144,7 +144,7 @@ function fuse(){
  if(!selected[0]||!selected[1]){alert("モンスターを2体選択してください。");return}
  const a=selected[0],b=selected[1],seed=hash(a.name+"×"+b.name+"PADLAB"+Date.now().toString());
  const sourceAttrs=[a.attr,b.attr].filter(Boolean),attr=pick(sourceAttrs.length?sourceAttrs:attrs,seed,0);
- const secondary=[a.sub,b.sub].flatMap(v=>String(v||"").split(/[／/・、 ]+/)).filter(v=>attrs.includes(v));
+ const secondary=[a.sub,b.sub].flatMap(v=>String(v||"").split(/[／・、\\s]+/)).filter(v=>attrs.includes(v));
  const sub=pick(secondary.length?secondary:attrs,seed,1);
  const typeA=String(a.type||"").split(/\s*\/\s*/).filter(Boolean),typeB=String(b.type||"").split(/\s*\/\s*/).filter(Boolean);
  const type1=pick(typeA.length?typeA:types,seed,2);
