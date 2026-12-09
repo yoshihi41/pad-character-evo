@@ -49,6 +49,7 @@ jobs:
           Path("/tmp/pad-fusion-app.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/pad-fusion-app.js
+          node tools/test_fusion_smoke.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
