@@ -98,6 +98,7 @@ const $=id=>document.getElementById(id);
 const PADMDB_CATALOG_URL="data/padmdb/catalog.json";
 async function loadPadmdbData(){
  const status=$("libraryStatus");
+ window.padmdbLoading=true;
  if(status)status.textContent="PADMDBのモンスターデータを読み込んでいます...";
  try{
   const response=await fetch(PADMDB_CATALOG_URL,{cache:"no-cache"});
@@ -105,11 +106,26 @@ async function loadPadmdbData(){
   const catalog=await response.json();
   if(catalog.format!=="pad-fusion-padmdb-catalog-v1"||!Array.isArray(catalog.characters))throw new Error("catalog format error");
   const incoming=catalog.characters.map(normalizeCharacter).filter(Boolean);
+  // Use indexes instead of repeated findIndex calls. This keeps 14,000+ records fast on phones.
+  const byNo=new Map(),byName=new Map();
+  characters.forEach((c,i)=>{
+   if(c.monsterNo!==null&&c.monsterNo!==undefined)byNo.set(String(c.monsterNo),i);
+   if(c.name&&!byName.has(c.name))byName.set(c.name,i);
+  });
   let added=0,updated=0;
   incoming.forEach(c=>{
-   let index=c.monsterNo?characters.findIndex(x=>String(x.monsterNo||"")===String(c.monsterNo)):-1;
-   if(index<0)index=characters.findIndex(x=>x.name===c.name);
-   if(index<0){characters.push(c);added++}else{characters[index]=c;updated++}
+   let index=c.monsterNo!==null&&c.monsterNo!==undefined?byNo.get(String(c.monsterNo)):undefined;
+   if(index===undefined)index=byName.get(c.name);
+   if(index===undefined){
+    index=characters.length;
+    characters.push(c);
+    added++;
+   }else{
+    characters[index]=c;
+    updated++;
+   }
+   if(c.monsterNo!==null&&c.monsterNo!==undefined)byNo.set(String(c.monsterNo),index);
+   byName.set(c.name,index);
   });
   window.padmdbLoaded=true;
   renderList();
@@ -117,6 +133,8 @@ async function loadPadmdbData(){
  }catch(error){
   console.error("PADMDB load failed",error);
   if(status)status.textContent="PADMDBデータを読み込めませんでした。通信またはデータ形式を確認してください。サンプルキャラは利用できます。";
+ }finally{
+  window.padmdbLoading=false;
  }
 }
 function openPicker(n){activeSlot=n;$("pickerTitle").textContent=n+"体目のモンスターを選択";$("search").value="";$("customName").value="";renderList();$("picker").classList.add("open");setTimeout(()=>$("search").focus(),80)}
