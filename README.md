@@ -19,6 +19,8 @@ https://yoshihi41.github.io/pad-character-evo/
 - モンスター番号、属性、タイプ、レア度、最大ステータス、スキル、リーダースキル、覚醒、超覚醒を表示
 - キャラクターデータのJSON読み込み・書き出し
 - 追加キャラクターをブラウザ内に保存
+- キャラクター選択画面から個別画像を登録し、ブラウザ内に保存
+- 登録した画像をキャラクター選択・合成結果・PNG保存に利用
 
 ## キャラクターデータの追加
 キャラクター選択画面の「JSONを読み込む」から、複数キャラクターをまとめて登録できます。
@@ -76,7 +78,7 @@ https://padmdb.rainbowsite.net/listJson/
 
 GitHub Actionsのデプロイ時に6ファイルを取得し、`tools/build_padmdb_catalog.py` がモンスター基本情報と各種ID参照を結合します。PADMDB側のデータ形式が変更された場合や配信が停止した場合は、ビルド時の検証で検知します。
 
-PADMDBの公開JSONには画像URLが含まれていません。画像URLは推測せず、各キャラクターの詳細ページへのリンクを設定しています。PADMDBページに表示される画像をアプリへ直接埋め込む場合は、画像管理者の利用条件を確認してから実装します。
+PADMDBの公開JSONには画像URLが含まれていません。画像URLは推測せず、各キャラクターの詳細ページへのリンクを設定しています。キャラクター画像は、利用者が権利を持つ画像をブラウザ内へ個別登録できます。
 
 SQLiteでの管理とGoogleスプレッドシートCSVからの変換手順は [docs/DATABASE.md](docs/DATABASE.md) を参照してください。SQLiteのテーブル定義は `database/schema.sql`、JSON変換ツールは `tools/export_monsters.py` です。
 
