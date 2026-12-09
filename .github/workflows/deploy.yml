@@ -44,9 +44,9 @@ jobs:
           from pathlib import Path
           import re
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+          scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
           assert scripts, "No application script found"
-          Path("/tmp/pad-fusion-app.js").write_text("\\n".join(scripts), encoding="utf-8")
+          Path("/tmp/pad-fusion-app.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/pad-fusion-app.js
       - name: Configure Pages
