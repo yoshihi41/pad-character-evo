@@ -68,7 +68,7 @@ def main():
             "evolutionGroupId": str(evolution.get("baseNo") or ""),
             "evolutionType": str(row.get("evolutionType") or ""),
             "tags": [x for x in monster_tags if x],
-            "imageUrl": "", "sourceUrl": "https://padmdb.rainbowsite.net/",
+            "imageUrl": "", "sourceUrl": f"https://padmdb.rainbowsite.net/monster/{row.get('no')}" if row.get("no") is not None else "https://padmdb.rainbowsite.net/monster",
             "isPadmdb": True,
         }
         output.append(record)
