@@ -48,7 +48,7 @@
 </div>
 <footer class="footer">PAD FUSION LAB · CLIENT SIDE ONLY<br>入力内容と合成結果はこのブラウザ内で処理されます。</footer>
 </div>
-<div class="modal" id="picker" onclick="if(event.target===this)closePicker()"><div class="dialog"><div class="dialog-head"><h3 id="pickerTitle">モンスターを選択</h3><button class="close" onclick="closePicker()">×</button></div><input class="search" id="search" placeholder="キャラ名・属性で検索..." oninput="renderList()"><div class="source-line">候補から選択するか、下の入力欄から任意のキャラクター名を登録できます。最新の全キャラ図鑑は<a href="https://game.technophere.com/pazudora/monsters/" target="_blank" rel="noopener" style="color:#a6e8ff">こちら</a>。</div><div class="char-list" id="charList"></div><div class="custom-row"><input id="customName" placeholder="キャラクター名を入力"><button onclick="addCustom()">この名前で選択</button></div><div class="library-actions"><button class="sub-btn" onclick="exportCharacters()">キャラデータを書き出す</button><button class="sub-btn" onclick="$(&quot;importFile&quot;).click()">JSONを読み込む</button><input id="importFile" type="file" accept=".json,application/json" hidden onchange="importCharacters(event)"></div><p class="library-help" id="libraryStatus">追加したキャラクターは、このブラウザに保存されます。JSONで別の端末へ移行できます。</p></div></div>
+<div class="modal" id="picker" onclick="if(event.target===this)closePicker()"><div class="dialog"><div class="dialog-head"><h3 id="pickerTitle">モンスターを選択</h3><button class="close" onclick="closePicker()">×</button></div><input class="search" id="search" placeholder="キャラ名・属性で検索..." oninput="renderList()"><div class="source-line">候補から選択するか、下の入力欄から任意のキャラクター名を登録できます。最新の全キャラ図鑑は<a href="https://game.technophere.com/pazudora/monsters/" target="_blank" rel="noopener" style="color:#a6e8ff">こちら</a>。</div><div class="char-list" id="charList"></div><div class="custom-row"><input id="customName" placeholder="キャラクター名を入力"><button onclick="addCustom()">この名前で選択</button></div><div class="library-actions"><button class="sub-btn" onclick="$(&quot;sourceImageFile&quot;).click()">選択中キャラの画像を登録</button><input id="sourceImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadSourceImage(event)"></div><div class="library-actions"><button class="sub-btn" onclick="exportCharacters()">キャラデータを書き出す</button><button class="sub-btn" onclick="$(&quot;importFile&quot;).click()">JSONを読み込む</button><input id="importFile" type="file" accept=".json,application/json" hidden onchange="importCharacters(event)"></div><p class="library-help" id="libraryStatus">追加したキャラクターは、このブラウザに保存されます。JSONで別の端末へ移行できます。</p></div></div>
 <script>
 const characters=[
 {name:"鹿目まどか",attr:"光",type:"魔法少女",icon:"🌟",orb:"light",sub:"光 / 回復",rarity:8},
@@ -83,6 +83,12 @@ const characters=[
 ];
 let selected=[null,null],activeSlot=1,lastResult=null;
 const LIBRARY_KEY="pad-fusion-library-v2";
+const IMAGE_OVERRIDES_KEY="pad-fusion-image-overrides-v1";
+let imageOverrides={};
+function characterImageKey(c){return c.monsterNo?"no:"+c.monsterNo:"name:"+c.name}
+function loadImageOverrides(){try{const value=JSON.parse(localStorage.getItem(IMAGE_OVERRIDES_KEY)||"{}");if(value&&typeof value==="object"&&!Array.isArray(value))imageOverrides=value}catch(e){imageOverrides={}}}
+function applyImageOverrides(){characters.forEach(c=>{const image=imageOverrides[characterImageKey(c)];if(image)c.imageUrl=image})}
+function saveImageOverride(c,dataUrl){const key=characterImageKey(c),previous=imageOverrides[key];imageOverrides[key]=dataUrl;try{localStorage.setItem(IMAGE_OVERRIDES_KEY,JSON.stringify(imageOverrides));return true}catch(e){if(previous)imageOverrides[key]=previous;else delete imageOverrides[key];return false}}
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function normalizeCharacter(raw){
  const name=String(raw?.name||"").trim();if(!name)return null;
@@ -94,6 +100,7 @@ function loadLibrary(){try{const rows=JSON.parse(localStorage.getItem(LIBRARY_KE
 function exportCharacters(){const data={format:"pad-fusion-characters-v1",characters};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="pad-fusion-characters.json";a.click();URL.revokeObjectURL(url);$("libraryStatus").textContent=characters.length+"体を書き出しました。"}
 function importCharacters(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result),rows=Array.isArray(data)?data:data.characters;if(!Array.isArray(rows))throw Error();let added=0,updated=0;rows.forEach(raw=>{const c=normalizeCharacter(raw);if(!c)return;const i=characters.findIndex(x=>x.name===c.name);if(i<0){characters.push(c);added++}else{characters[i]=c;updated++}});saveLibrary();renderList();$("libraryStatus").textContent="読み込み完了：新規"+added+"体、更新"+updated+"体。"}catch(e){$("libraryStatus").textContent="JSONの形式を確認してください。"}event.target.value=""};reader.readAsText(file,"UTF-8")}
 loadLibrary();
+loadImageOverrides();
 const $=id=>document.getElementById(id);
 const PADMDB_CATALOG_URL="data/padmdb/catalog.json";
 async function loadPadmdbData(){
@@ -127,6 +134,7 @@ async function loadPadmdbData(){
    if(c.monsterNo!==null&&c.monsterNo!==undefined)byNo.set(String(c.monsterNo),index);
    byName.set(c.name,index);
   });
+  applyImageOverrides();
   window.padmdbLoaded=true;
   renderList();
   if(status)status.textContent="PADMDB連携完了："+incoming.length.toLocaleString()+"体を読み込みました。新規 "+added.toLocaleString()+"体 / 更新 "+updated.toLocaleString()+"体。";
@@ -146,11 +154,41 @@ function renderList(){
  if(window.padmdbLoaded&&$("libraryStatus"))$("libraryStatus").textContent="検索結果："+list.length.toLocaleString()+"体 / 表示："+Math.min(list.length,120).toLocaleString()+"体";
 }
 function addCustom(){const name=$("customName").value.trim();if(!name)return;let found=characters.find(c=>c.name===name);if(!found){found=normalizeCharacter({name});characters.push(found);saveLibrary()}choose(name,found)}
+function renderSelectedSlot(n,c){
+ $("name"+n).textContent=c.name;
+ $("sub"+n).textContent=(c.monsterNo?"No."+c.monsterNo+" / ":"")+c.attr+"属性 / "+c.type;
+ $("orb"+n).className="orb "+c.orb;
+ if(c.imageUrl){$("orb"+n).innerHTML='<img src="'+escapeHtml(c.imageUrl)+'" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:50%" onerror="this.remove()">'}
+ else{$("orb"+n).textContent=c.icon||"❔"}
+}
 function choose(name,known){
- const c=known||characters.find(x=>x.name===name)||{name,attr:"闇",type:"未知",icon:"❔",orb:"dark",sub:"属性未設定",rarity:7};selected[activeSlot-1]=c;const n=activeSlot;
- $("name"+n).textContent=c.name;$("sub"+n).textContent=(c.monsterNo?"No."+c.monsterNo+" / ":"")+c.attr+"属性 / "+c.type;$("orb"+n).className="orb "+c.orb;
- if(c.imageUrl){$("orb"+n).innerHTML='<img src="'+escapeHtml(c.imageUrl)+'" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:50%" onerror="this.remove()">'}else{$("orb"+n).textContent=c.icon}
+ const c=known||characters.find(x=>x.name===name)||{name,attr:"闇",type:"未知",icon:"❔",orb:"dark",sub:"属性未設定",rarity:7};
+ selected[activeSlot-1]=c;renderSelectedSlot(activeSlot,c);
  closePicker();$("result").classList.remove("show");
+}
+function uploadSourceImage(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ if(!selected[activeSlot-1]){$("libraryStatus").textContent="先に画像を登録するキャラクターを選択してください。";event.target.value="";return}
+ if(!/^image\\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024){$("libraryStatus").textContent="PNG、JPEG、WebP形式の5MB以下の画像を選択してください。";event.target.value="";return}
+ const reader=new FileReader(),target=selected[activeSlot-1];
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const canvas=document.createElement("canvas"),size=320,scale=Math.min(size/img.width,size/img.height);
+   canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const dataUrl=canvas.toDataURL("image/jpeg",.82);
+   if(!saveImageOverride(target,dataUrl)){$("libraryStatus").textContent="画像を保存できませんでした。ブラウザの保存容量を確認してください。";return}
+   target.imageUrl=dataUrl;renderSelectedSlot(activeSlot,target);
+   if(lastResult&&(lastResult.a===target||lastResult.b===target))renderFusionArt(lastResult);
+   $("libraryStatus").textContent=target.name+"の画像を登録しました。このブラウザに保存されます。";
+   if($("imageStatus"))$("imageStatus").textContent="素材キャラクターの画像を登録しました。";
+  };
+  img.onerror=()=>{$("libraryStatus").textContent="画像を読み込めませんでした。別の画像を選択してください。"};
+  img.src=reader.result;
+ };
+ reader.onerror=()=>{$("libraryStatus").textContent="画像ファイルを読み込めませんでした。"};
+ reader.readAsDataURL(file);event.target.value="";
 }
 function resetAll(){selected=[null,null];[1,2].forEach(n=>{$("name"+n).textContent="キャラを選択";$("sub"+n).textContent=n===1?"ベースとなるモンスター":"素材となるモンスター";$("orb"+n).className="orb "+(n===1?"fire":"water");$("orb"+n).textContent=n===1?"🔥":"💧"});$("result").classList.remove("show");lastResult=null}
 const attrs=["火","水","木","光","闇"],icons=["🔥","💧","🌿","✨","🌙"],types=["ドラゴン","神","悪魔","攻撃","体力","マシン","回復","バランス"];
