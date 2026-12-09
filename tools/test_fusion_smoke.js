@@ -23,12 +23,13 @@ function element(id) {
   return elements.get(id);
 }
 
+const storage = new Map([["pad-fusion-image-overrides-v1", JSON.stringify({"name:鹿目まどか":"data:image/jpeg;base64,dGVzdA=="})]]);
 const context = {
   console,
   Date, Math, Map, Set, JSON, String, Number, Array, Object, RegExp,
   alert: message => { throw new Error("Unexpected alert: " + message); },
   setTimeout: () => 0,
-  localStorage: { getItem: () => null, setItem: () => {} },
+  localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
   window: {},
   document: {
     getElementById: element,
@@ -45,6 +46,7 @@ vm.runInNewContext(match[1], context, { timeout: 5000 });
 
 context.openPicker(1);
 context.choose("鹿目まどか");
+if (!element("orb1").innerHTML.includes("data:image/jpeg;base64")) throw new Error("Saved character image was not restored");
 context.openPicker(2);
 context.choose("暁美ほむら");
 context.fuse();
@@ -55,4 +57,5 @@ if (!element("resultName").textContent) throw new Error("Fusion result name is e
 if (!element("skillText").textContent) throw new Error("Generated active skill is empty");
 if (!element("leaderText").textContent) throw new Error("Generated leader skill is empty");
 if (!element("awakenings").innerHTML) throw new Error("Generated awakenings are empty");
-console.log("Fusion smoke test passed: selection, fusion, stats, skills, leader skill and awakenings.");
+if (!element("art").innerHTML.includes("data:image/jpeg;base64")) throw new Error("Source character image was not used in fusion artwork");
+console.log("Fusion smoke test passed: selection, saved image restore, fusion artwork, stats, skills, leader skill and awakenings.");
