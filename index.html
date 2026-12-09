@@ -140,12 +140,52 @@ const skillNames=["天翔の双炎","深淵の水鏡","森羅万象の息吹","�
 const leaders=["双星の竜王紋","天命の覇道","創世の契約","終焉を超える力","星辰の加護"];
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function pick(a,h,i){return a[(h>>>((i%4)*6))%a.length]}
-function fuse(){if(!selected[0]||!selected[1]){alert("モンスターを2体選択してください。");return}const a=selected[0],b=selected[1],seed=hash(a.name+"×"+b.name+"PADLAB"+Date.now().toString());const attr=pick(attrs,seed,0),sub=pick(attrs,seed,1),type1=pick(types,seed,2),type2=pick(types,seed,3);const total=a.rarity+b.rarity;const rarity=Math.min(10,Math.max(7,Math.round(total/2)+1));const hp=6800+(seed%6800),atk=3200+((seed>>>5)%4200),rcv=350+((seed>>>11)%1150);const skill=pick(skillNames,seed,2),leader=pick(leaders,seed,3);const boost=2.5+((seed>>>7)%26)/10;const shield=50+((seed>>>13)%31);const cooldown= Math.max(2,Math.min(7,4+((seed>>>17)%4)-1));const evo=(seed%3===0)?"進化形態：究極進化":"進化形態：非進化";const names=["焔星","蒼天","翠嵐","煌輝","宵闇","双極","終極"];const suffix=["龍神","魔導姫","機神","獣王","創星龍","守護者"];const name=pick(names,seed,1)+"の"+pick(suffix,seed,2)+"・"+(a.name.length>5?a.name.slice(0,5):a.name)+"＝"+(b.name.length>5?b.name.slice(0,5):b.name);const evoSkill=seed%2===0;const awaken=["💥","💥","🛡️","⏱️","🔮","💠","💠","❤️","⭐"];const awakeningNames=["超コンボ強化","超コンボ強化","ダメージ無効貫通","スキルブースト＋","チームHP強化","浮遊","2体攻撃＋","回復ドロップ強化","全パラメータ強化"];const count=7+(seed%3);const result={name,attr,sub,type1,type2,rarity,hp,atk,rcv,skill,leader,boost,shield,cooldown,evo,evoSkill,seed,awakeningNames:awakeningNames.slice(0,count),awaken:awaken.slice(0,count),a,b};lastResult=result;
-$("art").textContent=pick(icons,seed,0)+pick(["🐉","🦅","🦁","🧙","👑","🪽"],seed,1);$("rarity").textContent="★"+rarity+"  "+attr+"属性";$("resultName").textContent=name;$("resultDesc").textContent=a.name+"と"+b.name+"の力が融合。"+attr+"属性を主軸に、"+type1+"と"+type2+"の特性を併せ持つ新たなモンスター。";$("hp").textContent=hp.toLocaleString();$("atk").textContent=atk.toLocaleString();$("rcv").textContent=rcv.toLocaleString();$("typeRow").innerHTML='<span class="chip">'+attr+'属性 / '+sub+'属性</span><span class="chip">'+type1+'タイプ</span><span class="chip">'+type2+'タイプ</span><span class="chip">レア度 ★'+rarity+'</span>';
-$("skillName").textContent=skill+"（"+cooldown+"ターン）";$("skillText").textContent="2ターンの間、ダメージを"+shield+"%軽減。全ドロップのロックを解除し、"+attr+"と"+sub+"を含む"+(seed%2?"4色":"3色")+"陣に変化。2ターンの間、"+attr+"属性の攻撃力が"+(2+((seed>>>8)%4))+"倍。";
-$("leaderName").textContent=leader;$("leaderText").textContent=attr+"属性のHPが"+(2+((seed>>>10)%3)*.5).toFixed(1)+"倍。"+attr+"と"+sub+"属性の同時攻撃で攻撃力が"+boost.toFixed(1)+"倍、"+(seed%2?3:4)+"コンボ加算。受けるダメージを"+shield+"%軽減。";
-$("awakeningText").textContent="高難度ダンジョンを想定した火力・耐久・サポート構成。";$("awakenings").innerHTML=result.awaken.map((x,i)=>'<div class="awakening" title="'+result.awakeningNames[i]+'">'+x+'<small>+'+(i===0?2:1)+'</small></div>').join("");$("superAwakening").textContent=pick(["超コンボ強化＋","浮遊","スキルブースト＋","全パラメータ強化","部位破壊ボーナス"],seed,3);$("superText").textContent="ソロプレイ時に効果を発揮。ダンジョンや編成に合わせて選択できる想定です。";$("evolutionName").textContent=evo;$("evolutionText").textContent="素材2体の属性とタイプを引き継いだ"+(seed%2?"究極進化":"通常形態")+"。進化後も主要な役割を維持します。";$("evoSkillName").textContent=evoSkill?"段階進化スキル：星界解放":"通常スキル";$("evoSkillText").textContent=evoSkill?"1段階目：ロック解除＋"+attr+"ドロップ生成。\n最終段階：2ターンの間、全員の攻撃力が"+(2+seed%3)+"倍。":"進化スキルではなく、通常のアクティブスキルを所持。";
-$("result").classList.add("show");$("result").scrollIntoView({behavior:"smooth",block:"start"})}
+function fuse(){
+ if(!selected[0]||!selected[1]){alert("モンスターを2体選択してください。");return}
+ const a=selected[0],b=selected[1],seed=hash(a.name+"×"+b.name+"PADLAB"+Date.now().toString());
+ const sourceAttrs=[a.attr,b.attr].filter(Boolean),attr=pick(sourceAttrs.length?sourceAttrs:attrs,seed,0);
+ const secondary=[a.sub,b.sub].flatMap(v=>String(v||"").split(/[／/・、 ]+/)).filter(v=>attrs.includes(v));
+ const sub=pick(secondary.length?secondary:attrs,seed,1);
+ const typeA=String(a.type||"").split(/\s*\/\s*/).filter(Boolean),typeB=String(b.type||"").split(/\s*\/\s*/).filter(Boolean);
+ const type1=pick(typeA.length?typeA:types,seed,2);
+ let type2=pick(typeB.length?typeB:types,seed,3);if(type2===type1)type2=pick(types.filter(x=>x!==type1),seed,1);
+ const rarity=Math.min(12,Math.max(5,Math.round(((a.rarity||7)+(b.rarity||7))/2)+1));
+ const average=(x,y,fallback,multiplier)=>Math.round((((Number(x)||fallback)+(Number(y)||fallback))/2)*multiplier);
+ const hp=average(a.hp,b.hp,6800,1.12),atk=average(a.atk,b.atk,3200,1.08),rcv=average(a.rcv,b.rcv,600,1.1);
+ const skill=(a.skillName||a.name)+" × "+(b.skillName||b.name)+" 共鳴";
+ const leader=(a.leaderSkillName||a.name)+" × "+(b.leaderSkillName||b.name)+" の契約";
+ const boost=2.5+((seed>>>7)%26)/10,shield=50+((seed>>>13)%31),cooldown=Math.max(2,Math.min(7,4+((seed>>>17)%4)-1));
+ const evo=(seed%3===0)?"進化形態：究極進化":"進化形態：非進化";
+ const names=["焔星","蒼天","翠嵐","煌輝","宵闇","双極","終極"],suffix=["龍神","魔導姫","機神","獣王","創星龍","守護者"];
+ const name=pick(names,seed,1)+"の"+pick(suffix,seed,2)+"・"+(a.name.length>5?a.name.slice(0,5):a.name)+"＝"+(b.name.length>5?b.name.slice(0,5):b.name);
+ const evoSkill=seed%2===0;
+ const fallbackAwakenings=["超コンボ強化","超コンボ強化","ダメージ無効貫通","スキルブースト＋","チームHP強化","浮遊","2体攻撃＋","回復ドロップ強化","全パラメータ強化"];
+ const mergedAwakenings=[...new Set([...(a.awakenings||[]),...(b.awakenings||[])].filter(Boolean))];
+ const awakeningNames=(mergedAwakenings.length?mergedAwakenings:fallbackAwakenings).slice(0,9);
+ while(awakeningNames.length<7)awakeningNames.push(fallbackAwakenings[awakeningNames.length]);
+ const awaken=awakeningNames.map(n=>/コンボ/.test(n)?"💥":/無効貫通|耐性|軽減/.test(n)?"🛡️":/スキルブースト|ターン/.test(n)?"⏱️":/HP|回復/.test(n)?"❤️":/2体攻撃|十字|L字/.test(n)?"⚔️":/浮遊/.test(n)?"🌌":"🔮");
+ const superCandidates=[...(a.superAwakenings||[]),...(b.superAwakenings||[])].filter(Boolean);
+ const superAwakening=superCandidates.length?pick(superCandidates,seed,3):pick(["超コンボ強化＋","浮遊","スキルブースト＋","全パラメータ強化","部位破壊ボーナス"],seed,3);
+ const sourceSkillA=String(a.skillText||"").slice(0,180),sourceSkillB=String(b.skillText||"").slice(0,180);
+ const sourceLeaderA=String(a.leaderSkillText||"").slice(0,180),sourceLeaderB=String(b.leaderSkillText||"").slice(0,180);
+ const result={name,attr,sub,type1,type2,rarity,hp,atk,rcv,skill,leader,boost,shield,cooldown,evo,evoSkill,seed,awakeningNames,awaken,a,b};lastResult=result;
+ $("art").textContent=pick(icons,seed,0)+pick(["🐉","🦅","🦁","🧙","👑","🪽"],seed,1);
+ $("rarity").textContent="★"+rarity+"  "+attr+"属性";$("resultName").textContent=name;
+ $("resultDesc").textContent=a.name+"と"+b.name+"の属性・タイプ・最大ステータスを参考に生成。"+attr+"属性を主軸に、"+type1+"と"+type2+"の特性を併せ持つ創作モンスター。";
+ $("hp").textContent=hp.toLocaleString();$("atk").textContent=atk.toLocaleString();$("rcv").textContent=rcv.toLocaleString();
+ $("typeRow").innerHTML='<span class="chip">'+attr+'属性 / '+sub+'属性</span><span class="chip">'+type1+'タイプ</span><span class="chip">'+type2+'タイプ</span><span class="chip">レア度 ★'+rarity+'</span>';
+ $("skillName").textContent=skill+"（"+cooldown+"ターン）";
+ $("skillText").textContent="2ターンの間、ダメージを"+shield+"%軽減。全ドロップのロックを解除し、"+attr+"と"+sub+"を含む"+(seed%2?"4色":"3色")+"陣に変化。2ターンの間、"+attr+"属性の攻撃力が"+(2+((seed>>>8)%4))+"倍。\n\n素材スキル参考："+(a.skillName||"未登録")+" / "+(b.skillName||"未登録")+"\n"+[sourceSkillA,sourceSkillB].filter(Boolean).join("\n");
+ $("leaderName").textContent=leader;
+ $("leaderText").textContent=attr+"属性のHPが"+(2+((seed>>>10)%3)*.5).toFixed(1)+"倍。"+attr+"と"+sub+"属性の同時攻撃で攻撃力が"+boost.toFixed(1)+"倍、"+(seed%2?3:4)+"コンボ加算。受けるダメージを"+shield+"%軽減。\n\n素材リーダースキル参考："+(a.leaderSkillName||"未登録")+" / "+(b.leaderSkillName||"未登録")+"\n"+[sourceLeaderA,sourceLeaderB].filter(Boolean).join("\n");
+ $("awakeningText").textContent=mergedAwakenings.length?"選択した2体の実データに登録された覚醒を統合した創作構成です。":"元データに覚醒情報がないため、一般的な覚醒を参考にした仮構成です。";
+ $("awakenings").innerHTML=awakeningNames.map((x,i)=>'<div class="awakening" title="'+escapeHtml(x)+'">'+awaken[i]+'<small>+'+(i===0?2:1)+'</small></div>').join("");
+ $("superAwakening").textContent=superAwakening;$("superText").textContent=superCandidates.length?"素材2体の超覚醒候補から選択した創作設定です。":"超覚醒データがないため、現環境を参考にした仮設定です。";
+ $("evolutionName").textContent=evo;$("evolutionText").textContent="素材2体の進化情報を参考にした創作形態です。実際の進化系統や進化条件を再現するものではありません。";
+ $("evoSkillName").textContent=evoSkill?"段階進化スキル：星界解放":"通常スキル";
+ $("evoSkillText").textContent=evoSkill?"1段階目：ロック解除＋"+attr+"ドロップ生成。\n最終段階：2ターンの間、全員の攻撃力が"+(2+seed%3)+"倍。":"進化スキルではなく、通常のアクティブスキルを所持する想定です。";
+ $("result").classList.add("show");$("result").scrollIntoView({behavior:"smooth",block:"start"})
+}
 function postText(){const r=lastResult;if(!r)return"";return "パズドラキャラ合成！\n"+r.a.name+" × "+r.b.name+"\n\n【"+r.name+"】\n"+r.attr+"属性 / ★"+r.rarity+"\nHP "+r.hp.toLocaleString()+"・攻撃 "+r.atk.toLocaleString()+"・回復 "+r.rcv.toLocaleString()+"\nスキル："+r.skill+"\nリーダー："+r.leader+"\n\n#パズドラ #パズドラ合成 #PADFusionLab"}
 function shareX(){if(!lastResult)return;window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(postText()),"_blank","noopener,noreferrer")}
 function saveImage(){if(!lastResult)return;const r=lastResult,c=document.createElement("canvas");c.width=1200;c.height=1500;const x=c.getContext("2d");const g=x.createLinearGradient(0,0,1200,1500);g.addColorStop(0,"#30204f");g.addColorStop(.55,"#20183d");g.addColorStop(1,"#10152d");x.fillStyle=g;x.fillRect(0,0,1200,1500);x.fillStyle="#ffe18a";x.font="900 42px sans-serif";x.fillText("PAD FUSION LAB",70,90);x.fillStyle="#fff";x.font="900 56px sans-serif";x.fillText("FUSION COMPLETE!",70,180);x.fillStyle="#e9c5ff";x.font="900 76px sans-serif";x.fillText(r.name.slice(0,13),70,300);x.fillStyle="#fff";x.font="150px sans-serif";x.fillText($("art").textContent,450,560);x.fillStyle="#ffe18a";x.font="bold 42px sans-serif";x.fillText("★"+r.rarity+"  "+r.attr+"属性",70,670);x.fillStyle="#fff";x.font="bold 42px sans-serif";x.fillText(r.a.name+"  ×  "+r.b.name,70,760);x.fillStyle="#bdeeff";x.font="bold 38px sans-serif";x.fillText("HP "+r.hp.toLocaleString()+"   ATK "+r.atk.toLocaleString()+"   RCV "+r.rcv.toLocaleString(),70,880);x.fillStyle="#fff";x.font="bold 38px sans-serif";x.fillText("SKILL  "+r.skill,70,1010);x.fillText("LEADER  "+r.leader,70,1110);x.fillStyle="#c6b9e1";x.font="28px sans-serif";x.fillText("Fan-made character concept / Not an official in-game character",70,1400);const a=document.createElement("a");a.download="pad-fusion-"+Date.now()+".png";a.href=c.toDataURL("image/png");a.click()}
