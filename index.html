@@ -88,6 +88,98 @@ function exportCharacters(){const data={format:"pad-fusion-characters-v1",charac
 function importCharacters(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result),rows=Array.isArray(data)?data:data.characters;if(!Array.isArray(rows))throw Error();let added=0,updated=0;rows.forEach(raw=>{const c=normalizeCharacter(raw);if(!c)return;const i=characters.findIndex(x=>x.name===c.name);if(i<0){characters.push(c);added++}else{characters[i]=c;updated++}});saveLibrary();renderList();$("libraryStatus").textContent="読み込み完了：新規"+added+"体、更新"+updated+"体。"}catch(e){$("libraryStatus").textContent="JSONの形式を確認してください。"}event.target.value=""};reader.readAsText(file,"UTF-8")}
 loadLibrary();
 const $=id=>document.getElementById(id);
+const PADMDB_FILES={
+ monsters:"data/padmdb/monster_data.json",
+ skills:"data/padmdb/skill_list.json",
+ leaders:"data/padmdb/leader_skill_list.json",
+ awakenings:"data/padmdb/awaken.json",
+ tags:"data/padmdb/tags.json",
+ taggings:"data/padmdb/taggings.json"
+};
+function padRows(data){
+ if(Array.isArray(data))return data;
+ if(data&&typeof data==="object"){
+  for(const k of ["data","list","rows","items","monsters","skills","result"])if(Array.isArray(data[k]))return data[k];
+  return Object.entries(data).map(([key,value])=>value&&typeof value==="object"&&!Array.isArray(value)?{...value,_key:key}:value);
+ }
+ return [];
+}
+function padValue(raw,keys){
+ for(const key of keys){const v=raw?.[key];if(v!==undefined&&v!==null&&v!=="")return v}
+ return "";
+}
+function padAttr(value){
+ if(typeof value==="number"||/^\\d+$/.test(String(value))){const n=Number(value);return ["火","水","木","光","闇"][n]||"闇"}
+ const s=String(value||"");return ["火","水","木","光","闇"].find(x=>s.includes(x))||"闇";
+}
+function padIndex(rows,keys){
+ const map=new Map();
+ rows.forEach((r,i)=>{const id=padValue(r,keys)??i;if(id!=="")map.set(String(id),r)});
+ return map;
+}
+function padResolve(index,id){
+ if(id===""||id===null||id===undefined)return null;
+ return index.get(String(id))||null;
+}
+function padText(record,keys){
+ if(record===null||record===undefined)return "";
+ if(typeof record==="string"||typeof record==="number")return String(record);
+ return String(padValue(record,keys)||"");
+}
+async function loadPadmdbData(){
+ const status=$("libraryStatus");
+ if(status)status.textContent="PADMDBの最新データを読み込んでいます...";
+ try{
+  const entries=await Promise.all(Object.entries(PADMDB_FILES).map(async([key,path])=>{
+   const response=await fetch(path,{cache:"no-cache"});
+   if(!response.ok)throw new Error(path+" : HTTP "+response.status);
+   return [key,await response.json()];
+  }));
+  const data=Object.fromEntries(entries);
+  const skills=padRows(data.skills),leaders=padRows(data.leaders),awakenings=padRows(data.awakenings);
+  const skillIndex=padIndex(skills,["id","skill_id","skillId","no","_key"]);
+  const leaderIndex=padIndex(leaders,["id","leader_skill_id","leaderSkillId","no","_key"]);
+  const awakeningIndex=padIndex(awakenings,["id","awakening_id","awakeningId","no","_key"]);
+  const rows=padRows(data.monsters),incoming=[];
+  rows.forEach(raw=>{
+   if(!raw||typeof raw!=="object")return;
+   const name=padValue(raw,["name","monster_name","monsterName","title","モンスター名","名前"]);
+   if(!name)return;
+   const skillRaw=padValue(raw,["skill","active_skill","activeSkill"])||padResolve(skillIndex,padValue(raw,["skill_id","skillId","active_skill_id","activeSkillId"]));
+   const leaderRaw=padValue(raw,["leader_skill","leaderSkill"])||padResolve(leaderIndex,padValue(raw,["leader_skill_id","leaderSkillId"]));
+   const awakeningRaw=padValue(raw,["awakenings","awakening","awake","覚醒"]);
+   const awakeningIds=Array.isArray(awakeningRaw)?awakeningRaw:[];
+   const awakeningNames=awakeningIds.map(a=>{
+    if(typeof a==="object")return padText(a,["name","text","title","label"]);
+    return padText(padResolve(awakeningIndex,a),["name","text","title","label"])||String(a);
+   }).filter(Boolean);
+   const attr=padAttr(padValue(raw,["attr","attribute","main_attr","mainAttr","属性","主属性"]));
+   const sub=padAttr(padValue(raw,["sub","sub_attr","subAttr","secondary_attr","副属性"])||attr);
+   const typeValue=padValue(raw,["type","types","type1","type_name","タイプ"]);
+   const types=Array.isArray(typeValue)?typeValue.map(v=>typeof v==="object"?padText(v,["name","text","label"]):String(v)).join(" / "):String(typeValue||"未知");
+   const image=padValue(raw,["imageUrl","image_url","image","icon_url","iconUrl","thumbnail","thumb"]);
+   const imageUrl=typeof image==="string"&&/^https?:\\/\\//i.test(image)?image:(image&&typeof image==="object"?String(padValue(image,["url","src","imageUrl"])||""):"");
+   incoming.push(normalizeCharacter({
+    name:String(name),monsterNo:padValue(raw,["monsterNo","monster_no","no","number","id","_key"]),
+    attr,sub,type:types,rarity:padValue(raw,["rarity","star","レア度"]),
+    hp:padValue(raw,["hp","max_hp","maxHp","最大HP"]),atk:padValue(raw,["atk","attack","max_atk","maxAtk","最大攻撃"]),rcv:padValue(raw,["rcv","recovery","max_rcv","maxRcv","最大回復"]),
+    skillName:padText(skillRaw,["name","skill_name","skillName","title"]),skillText:padText(skillRaw,["text","effect","description","skill_text","skillText"]),skillTurn:padValue(skillRaw,["turn","cooldown","min_turn","minTurn","skill_turn"]),
+    leaderSkillName:padText(leaderRaw,["name","leader_skill_name","leaderSkillName","title"]),leaderSkillText:padText(leaderRaw,["text","effect","description","leader_skill_text","leaderSkillText"]),
+    awakenings:awakeningNames,superAwakenings:padRows(padValue(raw,["super_awakenings","superAwakenings","超覚醒"])).map(v=>typeof v==="object"?padText(v,["name","text","label"]):String(v)),
+    evolutionGroupId:padValue(raw,["evolutionGroupId","evolution_group_id","series_id","group_id"]),
+    evolutionType:padValue(raw,["evolutionType","evolution_type","evo_type"]),imageUrl,
+    sourceUrl:padValue(raw,["sourceUrl","source_url","url"])
+   }));
+  });
+  const valid=incoming.filter(Boolean),byNo=new Map(characters.map((c,i)=>[c.monsterNo?String(c.monsterNo):"name:"+c.name,i]));
+  valid.forEach(c=>{const key=c.monsterNo?String(c.monsterNo):"name:"+c.name;const i=byNo.get(key);if(i===undefined){byNo.set(key,characters.length);characters.push(c)}else characters[i]=c});
+  saveLibrary();renderList();
+  if(status)status.textContent="PADMDB連携完了："+valid.length.toLocaleString()+"体を読み込みました。合計 "+characters.length.toLocaleString()+"体。";
+ }catch(error){
+  console.error("PADMDB load failed",error);
+  if(status)status.textContent="PADMDBデータを読み込めませんでした。通信またはJSON形式を確認してください。";
+ }
+}
 function openPicker(n){activeSlot=n;$("pickerTitle").textContent=n+"体目のモンスターを選択";$("search").value="";$("customName").value="";renderList();$("picker").classList.add("open");setTimeout(()=>$("search").focus(),80)}
 function closePicker(){$("picker").classList.remove("open")}
 function renderList(){
