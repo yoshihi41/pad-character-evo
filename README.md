@@ -3,10 +3,10 @@
 パズドラのキャラクター2体を選択して、オリジナルモンスターを生成するファンメイドWebアプリです。
 
 ## 公開URL
-GitHub Pagesを有効にすると、次のURLで公開できます。
+GitHub Pagesの初回設定後、次のURLで公開できます。
 https://yoshihi41.github.io/pad-character-evo/
 
-## 特徴
+## 初回公開設定\n1. GitHubでこのリポジトリを開きます。\n2. Settings → Pages を開きます。\n3. Build and deployment の Source で GitHub Actions を選択します。\n4. Actions タブでワークフローが実行され、成功すると公開されます。\n\n`.github/workflows/deploy.yml` を追加済みです。以降は `main` ブランチへの push で自動デプロイします。\n\n## 特徴
 - サーバー・データベース・会員登録不要
 - HTML / CSS / JavaScriptのみで動作
 - 2体のキャラクターを選択して合成
