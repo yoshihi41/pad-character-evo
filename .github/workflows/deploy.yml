@@ -25,35 +25,19 @@ jobs:
         uses: actions/checkout@v4
       - name: Download PADMDB JSON datasets
         run: |
-          mkdir -p data/padmdb
-          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/monster_data.json" -o data/padmdb/monster_data.json
-          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/skill_list.json" -o data/padmdb/skill_list.json
-          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/leader_skill_list.json" -o data/padmdb/leader_skill_list.json
-          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/awaken.json" -o data/padmdb/awaken.json
-          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/tags.json" -o data/padmdb/tags.json
-          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/taggings.json" -o data/padmdb/taggings.json
-          python -c "import json,pathlib; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('data/padmdb').glob('*.json')]; print('PADMDB JSON validation passed')"
-          python - <<'PY'
-          import json, pathlib
-          for path in sorted(pathlib.Path('data/padmdb').glob('*.json')):
-              data=json.loads(path.read_text(encoding='utf-8'))
-              print(f'PADMDB_SCHEMA {path.name}: root={type(data).__name__}')
-              if isinstance(data, dict):
-                  print('  root_keys:', list(data.keys())[:30])
-                  rows=next((v for v in data.values() if isinstance(v,list)), None)
-              elif isinstance(data, list):
-                  rows=data
-              else:
-                  rows=None
-              if isinstance(data, dict):
-                  for key, value in list(data.items())[:2]:
-                      print('  sample_entry:', key, json.dumps(value,ensure_ascii=False)[:1200])
-              if rows is not None:
-                  print('  rows:', len(rows))
-                  if rows and isinstance(rows[0],dict):
-                      print('  first_row_keys:', list(rows[0].keys())[:60])
-                      print('  first_row_sample:', json.dumps(rows[0],ensure_ascii=False)[:900])
-          PY
+          mkdir -p data/padmdb-source
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/monster_data.json" -o data/padmdb-source/monster_data.json
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/skill_list.json" -o data/padmdb-source/skill_list.json
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/leader_skill_list.json" -o data/padmdb-source/leader_skill_list.json
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/awaken.json" -o data/padmdb-source/awaken.json
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/tags.json" -o data/padmdb-source/tags.json
+          curl --fail --location --retry 3 --retry-delay 2 "https://padmdb.rainbowsite.net/listJson/taggings.json" -o data/padmdb-source/taggings.json
+          python -c "import json,pathlib; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('data/padmdb-source').glob('*.json')]; print('PADMDB JSON validation passed')"
+      - name: Build compact monster catalog
+        run: |
+          python tools/build_padmdb_catalog.py
+          python -c "import json; d=json.load(open('data/padmdb/catalog.json',encoding='utf-8')); assert d['count'] > 10000; print('Catalog validation passed:', d['count'])"
+          rm -rf data/padmdb-source
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
