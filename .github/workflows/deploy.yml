@@ -38,6 +38,17 @@ jobs:
           python tools/build_padmdb_catalog.py
           python -c "import json; d=json.load(open('data/padmdb/catalog.json',encoding='utf-8')); assert d['count'] > 10000; print('Catalog validation passed:', d['count'])"
           rm -rf data/padmdb-source
+      - name: Validate application JavaScript
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+          assert scripts, "No application script found"
+          Path("/tmp/pad-fusion-app.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/pad-fusion-app.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
