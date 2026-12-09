@@ -44,6 +44,9 @@ const context = {
 context.window = context;
 vm.runInNewContext(match[1], context, { timeout: 5000 });
 
+const importedImage = context.normalizeCharacter({ name: "画像テスト", imageUrl: "data:image/jpeg;base64,dGVzdA==" });
+if (!importedImage || importedImage.imageUrl !== "data:image/jpeg;base64,dGVzdA==") throw new Error("Local image data URL was not accepted during import");
+
 context.openPicker(1);
 context.choose("鹿目まどか");
 if (!element("orb1").innerHTML.includes("data:image/jpeg;base64")) throw new Error("Saved character image was not restored");
