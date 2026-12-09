@@ -96,7 +96,7 @@ function importCharacters(event){const file=event.target.files?.[0];if(!file)ret
 loadLibrary();
 const $=id=>document.getElementById(id);
 const PADMDB_CATALOG_URL="data/padmdb/catalog.json";
-async function loadPadmdbData(){
+async async function loadPadmdbData(){
  const status=$("libraryStatus");
  if(status)status.textContent="PADMDBのモンスターデータを読み込んでいます...";
  try{
@@ -171,8 +171,8 @@ function fuse(){
  const result={name,attr,sub,type1,type2,rarity,hp,atk,rcv,skill,leader,boost,shield,cooldown,evo,evoSkill,seed,awakeningNames,awaken,a,b};lastResult=result;
  renderFusionArt(result);
  $("rarity").textContent="★"+rarity+"  "+attr+"属性";$("resultName").textContent=name;
- $("resultDesc").textContent=a.name+"と"+b.name+"の属性・タイプ・最大ステータスを参考に生成。"+attr+"属性を主軸に、"+type1+"と"+type2+"の特性を併せ持つ創作モンスター。
- $("sourceLinks").innerHTML=[a,b].filter(x=>x.sourceUrl).map((x,i)=>'<a href="'+escapeHtml(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(x.name)+'のデータ・画像をPADMDBで確認 ↗</a>').join("　");";
+ $("resultDesc").textContent=a.name+"と"+b.name+"の属性・タイプ・最大ステータスを参考に生成。"+attr+"属性を主軸に、"+type1+"と"+type2+"の特性を併せ持つ創作モンスター。";
+ $("sourceLinks").innerHTML=[a,b].filter(x=>x.sourceUrl).map(x=>'<a href="'+escapeHtml(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(x.name)+'のデータをPADMDBで確認 ↗</a>').join("　");
  $("hp").textContent=hp.toLocaleString();$("atk").textContent=atk.toLocaleString();$("rcv").textContent=rcv.toLocaleString();
  $("typeRow").innerHTML='<span class="chip">'+attr+'属性 / '+sub+'属性</span><span class="chip">'+type1+'タイプ</span><span class="chip">'+type2+'タイプ</span><span class="chip">レア度 ★'+rarity+'</span>';
  $("skillName").textContent=skill+"（"+cooldown+"ターン）";
