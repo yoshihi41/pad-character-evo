@@ -14,6 +14,8 @@ https://yoshihi41.github.io/pad-character-evo/
 - 合成結果をPNG画像として保存
 - スマートフォン・PC対応
 - Noto Sans JP
+- PADMDBの公開データからモンスター約14,000体を自動取得
+- モンスター番号、属性、タイプ、レア度、最大ステータス、スキル、リーダースキル、覚醒、超覚醒を表示
 - キャラクターデータのJSON読み込み・書き出し
 - 追加キャラクターをブラウザ内に保存
 
@@ -71,8 +73,18 @@ PADMDBが公開しているJSONをGitHub Actionsで取得し、GitHub Pagesの�
 元データ：
 https://padmdb.rainbowsite.net/listJson/
 
-GitHub Actionsのデプロイ時に6ファイルを取得し、JSONとして検証した後に公開します。PADMDB側のデータ形式が変更された場合や配信が停止した場合は、デプロイが失敗する設計です。アプリ側の読み込みは複数の一般的なキー名に対応する暫定マッピングです。実データの構造に合わせて精度を調整します。
+GitHub Actionsのデプロイ時に6ファイルを取得し、`tools/build_padmdb_catalog.py` がモンスター基本情報と各種ID参照を結合します。PADMDB側のデータ形式が変更された場合や配信が停止した場合は、ビルド時の検証で検知します。
 
-画像URLが元データに含まれる場合は一覧に表示します。JSON内に画像URLがない場合、画像URLを推測して生成することはしません。
+現在のPADMDBモンスターJSONには画像URLが含まれていません。そのため、画像URLを推測して表示する処理は行いません。画像は利用条件を確認できる提供元から取得できた段階で追加します。
 
 SQLiteでの管理とGoogleスプレッドシートCSVからの変換手順は [docs/DATABASE.md](docs/DATABASE.md) を参照してください。SQLiteのテーブル定義は `database/schema.sql`、JSON変換ツールは `tools/export_monsters.py` です。
+
+
+## 画像の権利表記
+
+モンスター画像や覚醒・属性アイコンを使用する場合は、ガンホーの著作物利用ガイドラインを確認し、非営利の範囲や再利用禁止などの条件に従います。サイト上にも次の権利表記を掲載しています。
+
+© GungHo Online Entertainment Inc. All Rights Reserved.
+当コンテンツの再利用（再転載・配布など）は、禁止しています。
+
+[著作物利用ガイドライン](https://www.gungho.jp/manner/copyright.html)
