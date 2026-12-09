@@ -1,0 +1,13 @@
+{
+  "format": "pad-fusion-characters-v1",
+  "characters": [
+    {
+      "name": "サンプルモンスター",
+      "attr": "火",
+      "type": "ドラゴン",
+      "icon": "🔥",
+      "sub": "火 / 闇",
+      "rarity": 8
+    }
+  ]
+}
