@@ -101,6 +101,7 @@ function exportCharacters(){const data={format:"pad-fusion-characters-v1",charac
 function importCharacters(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result),rows=Array.isArray(data)?data:data.characters;if(!Array.isArray(rows))throw Error();let added=0,updated=0;rows.forEach(raw=>{const c=normalizeCharacter(raw);if(!c)return;const i=characters.findIndex(x=>x.name===c.name);if(i<0){characters.push(c);added++}else{characters[i]=c;updated++}});saveLibrary();renderList();$("libraryStatus").textContent="読み込み完了：新規"+added+"体、更新"+updated+"体。"}catch(e){$("libraryStatus").textContent="JSONの形式を確認してください。"}event.target.value=""};reader.readAsText(file,"UTF-8")}
 loadLibrary();
 loadImageOverrides();
+applyImageOverrides();
 const $=id=>document.getElementById(id);
 const PADMDB_CATALOG_URL="data/padmdb/catalog.json";
 async function loadPadmdbData(){
@@ -169,7 +170,7 @@ function choose(name,known){
 function uploadSourceImage(event){
  const file=event.target.files&&event.target.files[0];if(!file)return;
  if(!selected[activeSlot-1]){$("libraryStatus").textContent="先に画像を登録するキャラクターを選択してください。";event.target.value="";return}
- if(!/^image\\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024){$("libraryStatus").textContent="PNG、JPEG、WebP形式の5MB以下の画像を選択してください。";event.target.value="";return}
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024){$("libraryStatus").textContent="PNG、JPEG、WebP形式の5MB以下の画像を選択してください。";event.target.value="";return}
  const reader=new FileReader(),target=selected[activeSlot-1];
  reader.onload=()=>{
   const img=new Image();
