@@ -57,11 +57,22 @@ JSONは次の形式に対応します。
 本アプリは非公式のファンメイドツールです。生成されるモンスター性能はゲーム環境を参考にした創作であり、実際のゲーム内データではありません。ゲーム内キャラクター名等の権利は各権利者に帰属します。
 
 
-## 画像付きモンスターデータベース（開発中）
+## PADMDBデータ連携
 
-モンスター選択画面は画像URL付きデータに対応しました。JSONの各キャラクターに `imageUrl`、`monsterNo`、`evolutionGroupId`、スキル、リーダースキル、覚醒などを格納できます。
+PADMDBが公開しているJSONをGitHub Actionsで取得し、GitHub Pagesの静的ファイルとして配信します。アプリ利用者の端末からPADMDBへ直接アクセスしないため、ブラウザ側のCORS制限に依存しません。
 
-SQLiteでの管理とGoogleスプレッドシートCSVからの変換手順は [docs/DATABASE.md](docs/DATABASE.md) を参照してください。
-SQLiteのテーブル定義は `database/schema.sql`、JSON変換ツールは `tools/export_monsters.py` です。
+取得対象：
+- `monster_data.json`：モンスター基本情報
+- `skill_list.json`：アクティブスキル
+- `leader_skill_list.json`：リーダースキル
+- `awaken.json`：覚醒情報
+- `tags.json` / `taggings.json`：タグ情報
 
-PADMDBは公開JSONデータの利用を想定したサイトですが、現在は正確な配布ファイルURL/API仕様の確認ができていません。確認前に全件を取得したと案内することは避けています。現在の初期キャラクター一覧は引き続きサンプルデータです。
+元データ：
+https://padmdb.rainbowsite.net/listJson/
+
+GitHub Actionsのデプロイ時に6ファイルを取得し、JSONとして検証した後に公開します。PADMDB側のデータ形式が変更された場合や配信が停止した場合は、デプロイが失敗する設計です。アプリ側の読み込みは複数の一般的なキー名に対応する暫定マッピングです。実データの構造に合わせて精度を調整します。
+
+画像URLが元データに含まれる場合は一覧に表示します。JSON内に画像URLがない場合、画像URLを推測して生成することはしません。
+
+SQLiteでの管理とGoogleスプレッドシートCSVからの変換手順は [docs/DATABASE.md](docs/DATABASE.md) を参照してください。SQLiteのテーブル定義は `database/schema.sql`、JSON変換ツールは `tools/export_monsters.py` です。
