@@ -45,6 +45,9 @@ jobs:
                   rows=data
               else:
                   rows=None
+              if isinstance(data, dict):
+                  for key, value in list(data.items())[:2]:
+                      print('  sample_entry:', key, json.dumps(value,ensure_ascii=False)[:1200])
               if rows is not None:
                   print('  rows:', len(rows))
                   if rows and isinstance(rows[0],dict):
