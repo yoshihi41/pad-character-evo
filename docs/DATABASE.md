@@ -8,9 +8,9 @@
 
 ## PADMDBについて
 [みんなで作るパズドラモンスターデータベース](https://padmdb.rainbowsite.net/monster) は、サイト説明で作成されたJSONデータを自由に使用できる形で公開する試みと説明されており、検索で確認できる登録数は14,378種類です（確認時点）。
-個別ページにはモンスター番号、名前、レア度、タイプ、HP/攻撃/回復、スキル、リーダースキル、進化系統などが掲載されています。
+個別ページにはモンスター番号、名前、レア度、タイプ、HP/攻撃/回復、スキル、リーダースキル、進化系統に加えて画像が表示されています。アプリの各キャラクターには個別ページへのリンクを設定し、元画像を確認できるようにします。
 
-ただし、現時点で一覧・個別ページから機械取得用JSONの正確なダウンロードURL/API仕様を確認できていません。非公開APIやURLを推測して接続することは避けています。公開JSONの配布先が確認できたら、少数件で項目と画像URLを検証し、その後に全件変換します。
+PADMDBの公開JSONをGitHub Actionsで取得し、14,000体以上のカタログに変換しています。JSON自体には画像URLが含まれていないため、画像URLを推測して設定することはしません。各モンスターの詳細ページURLをデータに持たせ、画像はPADMDBのページで確認できるようにしています。
 
 ## SQLiteの作成
 Python 3があるPCで実行します。
@@ -37,4 +37,4 @@ python tools/export_monsters.py monsters.csv data/characters.json
 ## 主な項目
 monsterNo, name, attr, sub, type, rarity, hp, atk, rcv, skillName, skillText, skillTurn, leaderSkillName, leaderSkillText, awakenings, superAwakenings, evolutionGroupId, evolutionType, imageUrl, sourceUrl, updatedAt
 
-画像URLは外部サイトの利用条件とリンク可否を確認してから登録してください。外部画像URLは配信元の変更やアクセス制限で表示されなくなる可能性があります。
+画像URLは画像管理者の利用条件と再利用許可を確認してから登録してください。PADMDBの詳細ページに表示される画像も、PADMDBまたは画像管理者の利用条件が確認できるまでは、アプリ内への直接埋め込みやGitHubへのコピーを行いません。
