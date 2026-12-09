@@ -26,7 +26,7 @@
 <section class="result" id="result">
 <div class="result-head"><div class="eyebrow">FUSION COMPLETE!</div><h3>新たなモンスターが誕生！</h3></div>
 <div class="result-card" id="resultCard">
-<div class="result-banner"><div class="generated-art" id="art">🐉</div><div><span class="rarity" id="rarity">★9</span><div class="result-name" id="resultName">創世の混沌龍</div><div class="result-desc" id="resultDesc"></div><div class="stat-grid"><div class="stat"><b id="hp">8,500</b><span>HP</span></div><div class="stat"><b id="atk">4,200</b><span>攻撃</span></div><div class="stat"><b id="rcv">620</b><span>回復</span></div></div></div></div>
+<div class="result-banner"><div class="generated-art" id="art">🐉</div><div><span class="rarity" id="rarity">★9</span><div class="result-name" id="resultName">創世の混沌龍</div><div class="result-desc" id="resultDesc"></div><div class="result-desc" id="sourceLinks"></div><div class="stat-grid"><div class="stat"><b id="hp">8,500</b><span>HP</span></div><div class="stat"><b id="atk">4,200</b><span>攻撃</span></div><div class="stat"><b id="rcv">620</b><span>回復</span></div></div></div></div>
 <div class="result-body"><div class="type-row" id="typeRow"></div><div class="ability-grid">
 <div class="ability"><h4>ACTIVE SKILL / スキル</h4><strong id="skillName"></strong><p id="skillText"></p></div>
 <div class="ability"><h4>LEADER SKILL / リーダースキル</h4><strong id="leaderName"></strong><p id="leaderText"></p></div>
@@ -171,7 +171,8 @@ function fuse(){
  const result={name,attr,sub,type1,type2,rarity,hp,atk,rcv,skill,leader,boost,shield,cooldown,evo,evoSkill,seed,awakeningNames,awaken,a,b};lastResult=result;
  renderFusionArt(result);
  $("rarity").textContent="★"+rarity+"  "+attr+"属性";$("resultName").textContent=name;
- $("resultDesc").textContent=a.name+"と"+b.name+"の属性・タイプ・最大ステータスを参考に生成。"+attr+"属性を主軸に、"+type1+"と"+type2+"の特性を併せ持つ創作モンスター。";
+ $("resultDesc").textContent=a.name+"と"+b.name+"の属性・タイプ・最大ステータスを参考に生成。"+attr+"属性を主軸に、"+type1+"と"+type2+"の特性を併せ持つ創作モンスター。
+ $("sourceLinks").innerHTML=[a,b].filter(x=>x.sourceUrl).map((x,i)=>'<a href="'+escapeHtml(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(x.name)+'のデータ・画像をPADMDBで確認 ↗</a>').join("　");";
  $("hp").textContent=hp.toLocaleString();$("atk").textContent=atk.toLocaleString();$("rcv").textContent=rcv.toLocaleString();
  $("typeRow").innerHTML='<span class="chip">'+attr+'属性 / '+sub+'属性</span><span class="chip">'+type1+'タイプ</span><span class="chip">'+type2+'タイプ</span><span class="chip">レア度 ★'+rarity+'</span>';
  $("skillName").textContent=skill+"（"+cooldown+"ターン）";
